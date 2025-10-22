@@ -1,0 +1,52 @@
+<h1>ツイート一覧</h1>
+
+<% if logged_in? %>
+  <h2>新しいツイートを投稿</h2>
+
+  <%= form_with(model: @tweet, local: true) do |form| %>
+    <div>
+      <%= form.label :message, "ツイート内容" %><br>
+      <%= form.text_area :message, rows: 3 %>
+    </div>
+    <div>
+      <%= form.submit "ツイートする" %>
+    </div>
+  <% end %>
+
+  <hr>
+<% else %>
+  <p>🔒 <strong>ログインするとツイートできます。</strong></p>
+  <p><%= link_to "ログインページへ", top_login_form_path %></p>
+  <hr>
+<% end %>
+
+<% if @tweets.present? %>
+  <% @tweets.each do |tweet| %>
+    <div style="margin-bottom: 20px;">
+      <p>
+        <strong><%= tweet.user.uid %></strong>：
+        <%= tweet.message %>
+      </p>
+
+      <%# --- いいね数の表示 --- %>
+      <p>❤️ いいね数：<%= tweet.likes.count %></p>
+
+      <% if logged_in? %>
+        <% if tweet.liked?(current_user) %>
+          <% like = tweet.likes.find_by(user_id: current_user.id) %>
+          <%= button_to "いいね解除", like_path(like), method: :delete %>
+        <% else %>
+          <%= button_to "いいね", likes_path(tweet_id: tweet.id), method: :post %>
+        <% end %>
+
+        <% if tweet.user == current_user %>
+          <%= button_to "削除", tweet_path(tweet), method: :delete, data: { confirm: "本当に削除しますか？" } %>
+        <% end %>
+      <% end %>
+
+      <hr>
+    </div>
+  <% end %>
+<% else %>
+  <p>まだツイートがありません。</p>
+<% end %>

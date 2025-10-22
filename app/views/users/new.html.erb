@@ -1,0 +1,7 @@
+<h1>ユーザ登録</h1>
+<%= form_with model: @user, local: true do |f| %>
+  <p><%= f.label :uid, "ユーザID" %><br><%= f.text_field :uid %></p>
+  <p><%= f.label :password, "パスワード" %><br><%= f.text_field :password %></p>
+  <p><%= f.label :password_confirmation, "確認" %><br><%= f.text_field :password_confirmation %></p>
+  <p><%= f.submit "登録" %></p>
+<% end %>

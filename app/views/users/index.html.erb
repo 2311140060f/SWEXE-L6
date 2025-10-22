@@ -1,0 +1,26 @@
+<h1>ツイート一覧</h1>
+<% if logged_in? %>
+  <%= form_with model: @tweet, local: true do |f| %>
+    <p>
+      <%= f.text_field :message, placeholder: "ツイートを入力" %>
+      <%= f.submit "投稿" %>
+    </p>
+  <% end %>
+<% else %>
+  <p>ログインするとツイートできます。</p>
+<% end %>
+
+<% @tweets.each do |tweet| %>
+  <p><strong><%= tweet.user.uid %></strong>：<%= tweet.message %></p>
+  <% if logged_in? %>
+    <% if tweet.liked?(current_user) %>
+      <%= link_to "いいね解除", like_path(tweet), method: :delete %>
+    <% else %>
+      <%= link_to "いいね", likes_path(tweet_id: tweet.id), method: :post %>
+    <% end %>
+    <% if tweet.user == current_user %>
+      <%= link_to "削除", tweet_path(tweet), method: :delete, data: { confirm: "削除しますか？" } %>
+    <% end %>
+  <% end %>
+  <hr>
+<% end %>
